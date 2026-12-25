@@ -1,0 +1,15 @@
+{
+  "name": "pulse24",
+  "version": "1.0.0",
+  "description": "ПУЛЬС•24 — персональная новостная лента с Node.js + SQLite бэкендом",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

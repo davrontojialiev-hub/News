@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ПУЛЬС•24 — живая лента новостей</title>
+  <meta name="description"
+    content="ПУЛЬС•24 — персональная ночная новостная лента с автообновлением из RSS, ручным редактированием, сохранёнными видами и локальным хранением.">
+  <meta name="theme-color" content="#070A14">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070A14'/%3E%3Cpath d='M3 16h6l3-8 4 16 4-11 3 3h6' fill='none' stroke='%233DF08C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <noscript>
+    <div class="noscript-banner">
+      Для работы приложения «ПУЛЬС•24» необходимо включить JavaScript в настройках браузера.
+    </div>
+  </noscript>
+
+  <!-- Фоновые слои -->
+  <div class="bg-layers" aria-hidden="true">
+    <div class="bg-base"></div>
+    <div class="bg-aurora bg-aurora-1"></div>
+    <div class="bg-aurora bg-aurora-2"></div>
+    <div class="bg-aurora bg-aurora-3"></div>
+    <div class="bg-grid"></div>а
+    <div class="bg-grain"></div>
+  </div>
+
+  <!-- SVG-спрайт -->
+  <svg style="display:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="lg-brand" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4D6BFF" />
+        <stop offset="55%" stop-color="#8B5CFF" />
+        <stop offset="100%" stop-color="#FF4FD8" />
+      </linearGradient>
+    </defs>
+
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="url(#lg-brand)" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12h4.2l2.6-7 3.6 14 3.4-9.5 2.2 2.5H22" />
+    </symbol>
+
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.8-3.8" />
+    </symbol>
+
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </symbol>
+
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5" />
+    </symbol>
+
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <polygon points="12 2.5 15 8.7 21.8 9.7 16.9 14.5 18.1 21.2 12 18 5.9 21.2 7.1 14.5 2.2 9.7 9 8.7 12 2.5" />
+    </symbol>
+
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </symbol>
+
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6m2 0v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6M14 11v6" />
+    </symbol>
+
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </symbol>
+
+    <symbol id="i-grip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <circle cx="9" cy="6" r="1" />
+      <circle cx="15" cy="6" r="1" />
+      <circle cx="9" cy="12" r="1" />
+      <circle cx="15" cy="12" r="1" />
+      <circle cx="9" cy="18" r="1" />
+      <circle cx="15" cy="18" r="1" />
+    </symbol>
+
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </symbol>
+
+    <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </symbol>
+
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6" />
+    </symbol>
+
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" />
+    </symbol>
+
+    <symbol id="i-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="6" rx="1.5" />
+      <rect x="3" y="14" width="18" height="6" rx="1.5" />
+    </symbol>
+
+    <symbol id="i-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="m8.5 12 2.5 2.5 4.8-5" />
+    </symbol>
+
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
+    </symbol>
+
+    <symbol id="i-snd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13" />
+    </symbol>
+
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <path d="m22 9-6 6M16 9l6 6" />
+    </symbol>
+
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6M8 13h8M8 17h5" />
+    </symbol>
+
+    <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    </symbol>
+
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M10.3 3.9 1.8 18.1A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </symbol>
+
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 16v-4M12 8h.01" />
+    </symbol>
+
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </symbol>
+  </svg>
+
+  <!-- Шапка -->
+  <header id="topbar" class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <a id="brandLink" class="brand" href="#feed">
+          <span class="brand-ico"><svg>
+              <use href="#i-pulse" />
+            </svg></span>
+          <span class="brand-name">ПУЛЬС•24</span>
+        </a>
+        <div class="live-pill" title="Состояние автоленты">
+          <span id="liveDot" class="live-dot idle"></span>
+          <span id="modeText" class="mode-text">запуск…</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock-wrap" aria-label="Текущее время">
+          <span id="clockDate" class="clock-date"></span>
+          <time id="clock" class="clock">00:00:00</time>
+        </div>
+        <nav class="top-actions" aria-label="Основные действия">
+          <a id="navFeed" class="btn btn-ghost btn-nav" href="#feed">Лента</a>
+          <button id="soundBtn" class="btn btn-icon" type="button" aria-pressed="true" aria-label="Звук ленты"
+            title="Звук ленты: включён">
+            <svg>
+              <use id="soundIco" href="#i-snd" />
+            </svg>
+          </button>
+          <button id="addBtn" class="btn btn-primary" type="button">
+            <svg>
+              <use href="#i-plus" />
+            </svg>
+            <span class="btn-label">Добавить</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Тикер -->
+  <div id="ticker" class="ticker" role="region" aria-label="Бегущая строка">
+    <div class="ticker-inner">
+      <div id="tickerLabel" class="ticker-label">
+        <span class="tk-dot"></span>
+        <span>СРОЧНО</span>
+      </div>
+      <div class="ticker-viewport">
+        <div id="tickerTrack" class="ticker-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной каркас -->
+  <div class="shell">
+    <!-- Пульт / Сайдбар -->
+    <aside id="sidebar" class="sidebar" aria-label="Пульт ленты">
+      <div class="side-head">
+        <span class="side-title">Пульт ленты</span>
+        <button id="sideClose" class="btn btn-icon side-close" type="button" aria-label="Закрыть пульт">
+          <svg>
+            <use href="#i-x" />
+          </svg>
+        </button>
+      </div>
+
+      <section class="side-sec">
+        <h2 class="side-h">Категории</h2>
+        <div id="catList" class="cat-list"></div>
+      </section>
+
+      <section class="side-sec">
+        <h2 class="side-h">Период</h2>
+        <select id="timeSel" class="select full" aria-label="Фильтр по периоду">
+          <option value="all">Всё время</option>
+          <option value="1h">За час</option>
+          <option value="24h">За 24 часа</option>
+          <option value="7d">За 7 дней</option>
+        </select>
+      </section>
+
+      <section class="side-sec">
+        <div class="side-h-row">
+          <h2 class="side-h">Пульс • 24 часа</h2>
+          <span id="sparkPeak" class="spark-peak">пик 0/ч</span>
+        </div>
+        <div id="spark" class="spark" aria-label="Активность за 24 часа"></div>
+        <div class="spark-axis">
+          <span>−24ч</span>
+          <span>сейчас</span>
+        </div>
+      </section>
+
+      <section class="side-sec">
+        <h2 class="side-h">Сохранённые виды</h2>
+        <div id="viewList" class="view-list"></div>
+        <div id="viewSaveRow" class="view-save-row" hidden>
+          <input id="viewName" class="input" type="text" maxlength="32" placeholder="Название вида…"
+            aria-label="Название вида">
+          <button id="viewOk" class="btn btn-primary btn-sm" type="button" title="Сохранить">
+            <svg>
+              <use href="#i-check" />
+            </svg>
+          </button>
+          <button id="viewCancel" class="btn btn-ghost btn-sm" type="button" title="Отмена">
+            <svg>
+              <use href="#i-x" />
+            </svg>
+          </button>
+        </div>
+        <button id="saveViewBtn" class="btn btn-ghost full btn-sm" type="button">
+          <svg>
+            <use href="#i-bookmark" />
+          </svg>
+          <span>Сохранить текущий вид</span>
+        </button>
+      </section>
+
+      <section class="side-sec">
+        <h2 class="side-h">Автолента</h2>
+        <div class="auto-status">
+          <span id="autoDot" class="live-dot idle"></span>
+          <span id="autoText" class="auto-text">Ожидание сети…</span>
+        </div>
+        <div class="auto-row">
+          <label class="switch-label" for="autoToggle">Автообновление</label>
+          <button id="autoToggle" class="switch" type="button" role="switch" aria-checked="true"
+            aria-label="Автообновление">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+        <div class="auto-row">
+          <label class="switch-label" for="intervalSel">Интервал</label>
+          <select id="intervalSel" class="select select-sm" aria-label="Интервал автообновления">
+            <option value="30">30 сек</option>
+            <option value="60" selected>1 мин</option>
+            <option value="180">3 мин</option>
+            <option value="300">5 мин</option>
+          </select>
+        </div>
+        <button id="refreshBtn" class="btn btn-ghost full btn-sm" type="button">
+          <svg id="refreshIco">
+            <use href="#i-refresh" />
+          </svg>
+          <span>Обновить сейчас</span>
+        </button>
+        <div id="lastSync" class="last-sync">синхронизация: —</div>
+      </section>
+
+      <section class="side-sec">
+        <h2 class="side-h">Данные</h2>
+        <div class="data-btns">
+          <button id="exportBtn" class="btn btn-ghost btn-sm" type="button">
+            <svg>
+              <use href="#i-doc" />
+            </svg>
+            <span>Экспорт JSON</span>
+          </button>
+          <button id="resetBtn" class="btn btn-ghost btn-sm btn-danger-ghost" type="button">
+            <svg>
+              <use href="#i-refresh" />
+            </svg>
+            <span>Сбросить демо</span>
+          </button>
+        </div>
+        <p class="side-note">Состояние хранится локально в вашем браузере (localStorage).</p>
+      </section>
+    </aside>
+
+    <!-- Основная колонка -->
+    <main id="feed" class="main">
+      <!-- Передовица -->
+      <section id="frontpage" class="frontpage" aria-label="Передовица">
+        <div id="lead" class="lead"></div>
+        <div id="brief" class="brief"></div>
+      </section>
+
+      <!-- Статистика -->
+      <section id="stats" class="stats" aria-label="Статистика ленты">
+        <div class="stat-tile">
+          <div id="stTotal" class="stat-val">0</div>
+          <div class="stat-lbl">материалов</div>
+        </div>
+        <div class="stat-tile">
+          <div id="stHour" class="stat-val">0</div>
+          <div class="stat-lbl">новых за час</div>
+        </div>
+        <div class="stat-tile">
+          <div id="stUnread" class="stat-val">0</div>
+          <div class="stat-lbl">непрочитано</div>
+        </div>
+        <div class="stat-tile">
+          <div id="stFav" class="stat-val">0</div>
+          <div class="stat-lbl">в избранном</div>
+        </div>
+      </section>
+
+      <!-- Панель инструментов -->
+      <section id="toolbar" class="toolbar" aria-label="Фильтры и сортировка">
+        <div class="search-wrap">
+          <svg class="search-ico">
+            <use href="#i-search" />
+          </svg>
+          <input id="search" class="search-input" type="search" placeholder="Поиск по ленте…  ( / )"
+            aria-label="Поиск по ленте" autocomplete="off">
+          <button id="searchClear" class="search-clear" type="button" aria-label="Очистить поиск" hidden>
+            <svg>
+              <use href="#i-x" />
+            </svg>
+          </button>
+        </div>
+
+        <select id="sortSel" class="select" aria-label="Сортировка">
+          <option value="new">Сначала новые</option>
+          <option value="old">Сначала старые</option>
+          <option value="imp">По важности</option>
+          <option value="az">По алфавиту</option>
+          <option value="manual">Ручной порядок</option>
+        </select>
+
+        <select id="impSel" class="select" aria-label="Фильтр по важности">
+          <option value="all">Вся важность</option>
+          <option value="breaking">Срочные</option>
+          <option value="high">Важные</option>
+          <option value="normal">Обычные</option>
+        </select>
+
+        <button id="unreadChip" class="chip-btn" type="button" aria-pressed="false">
+          <svg>
+            <use href="#i-eye" />
+          </svg>
+          <span>Непрочитанные</span>
+        </button>
+
+        <button id="favChip" class="chip-btn" type="button" aria-pressed="false">
+          <svg>
+            <use href="#i-star" />
+          </svg>
+          <span>Избранное</span>
+        </button>
+
+        <button id="densityBtn" class="btn btn-icon" type="button" aria-pressed="false" title="Плотность ленты"
+          aria-label="Переключить плотность ленты">
+          <svg>
+            <use href="#i-rows" />
+          </svg>
+        </button>
+
+        <button id="bulkBtn" class="btn btn-icon" type="button" aria-pressed="false" title="Массовый режим"
+          aria-label="Массовый режим">
+          <svg>
+            <use href="#i-select" />
+          </svg>
+        </button>
+
+        <button id="filtersBtn" class="btn btn-ghost filters-btn" type="button" aria-label="Открыть фильтры">
+          <svg>
+            <use href="#i-sliders" />
+          </svg>
+          <span>Фильтры</span>
+          <span id="fbadge" class="fbadge" hidden>0</span>
+        </button>
+      </section>
+
+      <!-- Мета-строка списка -->
+      <div class="listmeta">
+        <span id="resultCount" class="result-count" aria-live="polite">0 из 0 материалов</span>
+        <button id="resetFilters" class="link-btn" type="button" hidden>Сбросить фильтры</button>
+        <span id="manualHint" class="manual-hint" hidden>перетащите карточки, чтобы изменить порядок</span>
+      </div>
+
+      <!-- Список карточек -->
+      <div id="list" class="list"></div>
+
+      <!-- Пустое состояние -->
+      <section id="empty" class="empty" hidden>
+        <div class="empty-radar" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="radar-ring" />
+            <circle cx="60" cy="60" r="34" class="radar-ring" />
+            <circle cx="60" cy="60" r="18" class="radar-ring" />
+            <line x1="60" y1="60" x2="60" y2="12" class="radar-sweep" />
+            <circle cx="42" cy="36" r="3" class="radar-blip b1" />
+            <circle cx="84" cy="72" r="2.5" class="radar-blip b2" />
+            <circle cx="60" cy="60" r="3.5" class="radar-core" />
+          </svg>
+        </div>
+        <h3 id="emptyTitle" class="empty-title">Ничего не найдено</h3>
+        <p id="emptyText" class="empty-text">Попробуйте смягчить фильтры или изменить поисковый запрос.</p>
+        <div class="empty-actions">
+          <button id="emptyReset" class="btn btn-ghost" type="button">Сбросить фильтры</button>
+          <button id="emptySeed" class="btn btn-ghost" type="button" hidden>Загрузить демо-данные</button>
+          <button id="emptyAdd" class="btn btn-primary" type="button">Добавить новость</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <p>ПУЛЬС•24 — локальная новостная лента. Демо-материалы иллюстративны; при доступной сети свежие заголовки
+      подтягиваются из открытых RSS-источников.</p>
+  </footer>
+
+  <!-- Пилюля «N новых» -->
+  <button id="newPill" class="new-pill" type="button" hidden>
+    <svg>
+      <use href="#i-up" />
+    </svg>
+    <span id="newPillCount">0 новых</span>
+  </button>
+
+  <!-- Массовая панель -->
+  <div id="bulkbar" class="bulkbar" hidden aria-label="Массовые операции">
+    <div class="bulkbar-inner">
+      <label class="bulk-all">
+        <input id="selAll" type="checkbox">
+        <span>Все</span>
+      </label>
+      <span id="bbCount" class="bb-count">Выбрано: 0</span>
+      <span class="bb-sep" aria-hidden="true"></span>
+      <button id="bbRead" class="btn btn-ghost btn-sm" type="button" disabled>
+        <svg>
+          <use href="#i-check" />
+        </svg>
+        <span class="bb-lbl">Прочитано</span>
+      </button>
+      <button id="bbFav" class="btn btn-ghost btn-sm" type="button" disabled>
+        <svg>
+          <use href="#i-star" />
+        </svg>
+        <span class="bb-lbl">Избранное</span>
+      </button>
+      <button id="bbExport" class="btn btn-ghost btn-sm" type="button" disabled>
+        <svg>
+          <use href="#i-doc" />
+        </svg>
+        <span class="bb-lbl">JSON</span>
+      </button>
+      <button id="bbDelete" class="btn btn-ghost btn-sm btn-danger-ghost" type="button" disabled>
+        <svg>
+          <use href="#i-trash" />
+        </svg>
+        <span class="bb-lbl">Удалить</span>
+      </button>
+      <button id="bbExit" class="btn btn-icon btn-sm" type="button" aria-label="Выйти из массового режима"
+        title="Закрыть">
+        <svg>
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Скрим -->
+  <div id="scrim" class="scrim" aria-hidden="true"></div>
+
+  <!-- Тосты -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Выдвижная панель материала -->
+  <aside id="detail" class="drawer detail-drawer" role="dialog" aria-modal="true" aria-label="Материал ленты">
+    <div class="drawer-head">
+      <span class="drawer-kicker">МАТЕРИАЛ ЛЕНТЫ</span>
+      <button id="detailClose" class="btn btn-icon" type="button" aria-label="Закрыть панель">
+        <svg>
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div id="detailContent" class="drawer-body"></div>
+  </aside>
+
+  <!-- Выдвижная панель формы -->
+  <aside id="formDrawer" class="drawer form-drawer" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="drawer-head">
+      <h2 id="formTitle" class="drawer-kicker">НОВАЯ НОВОСТЬ</h2>
+      <button id="formClose" class="btn btn-icon" type="button" aria-label="Закрыть форму">
+        <svg>
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <form id="newsForm" class="news-form" novalidate>
+      <div class="form-scroll">
+        <div class="field">
+          <div class="field-head">
+            <label for="fTitle">Заголовок *</label>
+            <span id="fTitleCount" class="char-count">0/140</span>
+          </div>
+          <input id="fTitle" class="input" type="text" maxlength="140" required
+            placeholder="Короткий и конкретный заголовок…">
+          <p id="eTitle" class="field-err"></p>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fCat">Категория *</label>
+            <select id="fCat" class="select full" required>
+              <option value="">Выберите…</option>
+            </select>
+            <p id="eCat" class="field-err"></p>
+          </div>
+
+          <div class="field">
+            <span class="field-lbl">Важность</span>
+            <div class="imp-pills">
+              <label class="imp-pill imp-normal">
+                <input type="radio" name="fImp" value="normal" checked>
+                <span>Обычная</span>
+              </label>
+              <label class="imp-pill imp-high">
+                <input type="radio" name="fImp" value="high">
+                <span>Важная</span>
+              </label>
+              <label class="imp-pill imp-breaking">
+                <input type="radio" name="fImp" value="breaking">
+                <span>Срочная</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="fSum">Кратко *</label>
+            <span id="fSumCount" class="char-count">0/400</span>
+          </div>
+          <textarea id="fSum" class="textarea" rows="3" maxlength="400" required
+            placeholder="1–2 предложения с сутью новости…"></textarea>
+          <p id="eSum" class="field-err"></p>
+        </div>
+
+        <div class="field">
+          <label for="fBody">Полный текст</label>
+          <textarea id="fBody" class="textarea" rows="5" maxlength="4000"
+            placeholder="Подробности. Разделяйте абзацы пустой строкой…"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fSource">Источник</label>
+            <input id="fSource" class="input" type="text" maxlength="60" placeholder="Моя заметка">
+          </div>
+          <div class="field">
+            <label for="fUrl">Ссылка</label>
+            <input id="fUrl" class="input" type="url" placeholder="https://…">
+            <p id="eUrl" class="field-err"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="fTags">Теги</label>
+            <span class="field-hint">через запятую, до 6</span>
+          </div>
+          <input id="fTags" class="input" type="text" placeholder="например: наука, космос, миссия">
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button id="formCancel" class="btn btn-ghost" type="button">Отмена</button>
+        <button id="formSave" class="btn btn-primary" type="submit">Опубликовать</button>
+      </div>
+    </form>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,35 @@
+-- Схема базы данных ПУЛЬС•24 для Turso (libSQL / SQLite)
+
+CREATE TABLE IF NOT EXISTS items (
+  id TEXT PRIMARY KEY,
+  cat TEXT NOT NULL,
+  imp TEXT NOT NULL DEFAULT 'normal',
+  t TEXT NOT NULL,
+  s TEXT NOT NULL,
+  b TEXT NOT NULL DEFAULT '',
+  src TEXT NOT NULL,
+  url TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  manual INTEGER NOT NULL DEFAULT 0,
+  auto INTEGER NOT NULL DEFAULT 0,
+  demo INTEGER NOT NULL DEFAULT 0,
+  read INTEGER NOT NULL DEFAULT 0,
+  fav INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_items_created ON items(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_items_order ON items(sort_order ASC);
+
+CREATE TABLE IF NOT EXISTS views (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  filters TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS prefs (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
