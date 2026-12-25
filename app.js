@@ -670,7 +670,8 @@
   }
 
   function filterSig(f) {
-    return [f.cat, f.q.trim(), f.time, f.imp, f.unread ? 1 : 0, f.fav ? 1 : 0, f.sort].join('|');
+    const x = f || DEFAULT_F;
+    return [x.cat || 'all', String(x.q || '').trim(), x.time || 'all', x.imp || 'all', x.unread ? 1 : 0, x.fav ? 1 : 0, x.sort || 'new'].join('|');
   }
 
   // Undo (§7.6)
@@ -2228,6 +2229,13 @@
   async function init() {
     populateFormCats();
     load();
+    bindEvents();
+    updateClock();
+    renderAll(true);
+
+    setInterval(updateClock, 1000);
+    setInterval(refreshRelTimes, 30000);
+    resetAutoTimer();
 
     if (location.protocol === 'http:' || location.protocol === 'https:') {
       try {
@@ -2242,6 +2250,7 @@
             if (data.prefs) state.prefs = { ...state.prefs, ...data.prefs };
             sanitizeOrder();
             persist();
+            renderAll(false);
           } else {
             await apiReq('POST', '/api/reset-demo', { items: state.items, order: state.order });
           }
@@ -2250,14 +2259,6 @@
         apiReady = false;
       }
     }
-
-    bindEvents();
-    updateClock();
-    renderAll(true);
-
-    setInterval(updateClock, 1000);
-    setInterval(refreshRelTimes, 30000);
-    resetAutoTimer();
 
     setTimeout(() => {
       if (state.prefs.auto && !document.hidden) {
